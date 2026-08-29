@@ -2,12 +2,11 @@ from fastapi import FastAPI, APIRouter, Depends, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 import os
 from helpers.config import get_settings, Settings
-from controllers import DataController
-from controllers import ProjectController
+from controllers import DataController , ProjectController , ProcessController
 import aiofiles
 import logging
-from models.enums.ResponseEnums import ResponseSignal
-
+from models.enums.ResponseEnums import ResponseSignal , ProcessRequest
+from schemes import data
 
 logger = logging.getLogger('uvicorn.error')
 
@@ -59,3 +58,34 @@ async def upload_data(project_id: str, file: UploadFile,
                 "file_id": project_dir_path,
             }
         )
+
+
+@data_router.post("/process/{project_id}")
+async def process_endpoint(request: Request, project_id: int, process_request: ProcessRequest):
+
+    chunk_size = process_request.chunk_size
+    overlap_size = process_request.overlap_size
+    do_reset = process_request.do_reset
+
+    file_id = process_request.file_id
+    process_controller = ProcessController(project_id = project_id)
+    file_content = process_controller.get_file_content(file_id = file_id)
+    
+    file_chunks = process_controller.process_file_content(
+        file_content =file_content ,
+        file_id =file_id ,
+        file_chunks = chunk_size,
+        overlap_size = overlap_size,
+    )
+
+    if file_chunks is None or len(file_chunks) == 0:
+         return JSONResponse(
+        content={
+            "signal": ResponseSignal.PROCESSING_FAILED.value,
+        })
+
+    return JSONResponse(
+        content={
+            "signal": ResponseSignal.PROCESSING_SUCCESS.value,
+        }
+    )
