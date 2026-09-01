@@ -11,7 +11,7 @@ class ProjectController(BaseController):
     def get_project_path(self, project_id: str):
         project_dir = os.path.join(
             self.files_dir,
-            str(project_id)
+            project_id
         )
 
         if not os.path.exists(project_dir):
@@ -19,3 +19,4 @@ class ProjectController(BaseController):
 
         return project_dir
 
+    

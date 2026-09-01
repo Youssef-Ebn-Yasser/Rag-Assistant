@@ -1,4 +1,4 @@
-from .providers import QdrantDBProvider, PGVectorProvider
+from .providers import QdrantDBProvider
 from .VectorDBEnums import VectorDBEnums
 from controllers.BaseController import BaseController
 from sqlalchemy.orm import sessionmaker
@@ -21,11 +21,15 @@ class VectorDBProviderFactory:
             )
         
         if provider == VectorDBEnums.PGVECTOR.value:
-            return PGVectorProvider(
-                db_client=self.db_client,
-                distance_method=self.config.VECTOR_DB_DISTANCE_METHOD,
-                default_vector_size=self.config.EMBEDDING_MODEL_SIZE,
-                index_threshold=self.config.VECTOR_DB_PGVEC_INDEX_THRESHOLD,
-            )
+            try:
+                from .providers import PGVectorProvider
+                return PGVectorProvider(
+                    db_client=self.db_client,
+                    distance_method=self.config.VECTOR_DB_DISTANCE_METHOD,
+                    default_vector_size=self.config.EMBEDDING_MODEL_SIZE,
+                    index_threshold=self.config.VECTOR_DB_PGVEC_INDEX_THRESHOLD,
+                )
+            except ImportError:
+                raise NotImplementedError("PGVectorProvider is not implemented yet.")
         
         return None
