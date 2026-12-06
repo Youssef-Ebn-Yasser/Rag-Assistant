@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional
 
-import fitz  # PyMuPDF
+from pypdf import PdfReader
 
 from models.enums.ProcessingEnum import ProcessingEnum
 
@@ -73,16 +73,17 @@ class DocumentLoaderFactory:
 
         if ext == ProcessingEnum.PDF.value:
             segments: List[DocumentSegment] = []
-            with fitz.open(file_path) as doc:
-                for idx, page in enumerate(doc):
-                    text = page.get_text("text") or ""
-                    if text.strip():
-                        segments.append(
-                            DocumentSegment(
-                                page_content=text,
-                                metadata={**meta_base, "page_number": idx + 1, "total_pages": len(doc)},
-                            )
+            reader = PdfReader(file_path)
+            total_pages = len(reader.pages)
+            for idx, page in enumerate(reader.pages):
+                text = page.extract_text() or ""
+                if text.strip():
+                    segments.append(
+                        DocumentSegment(
+                            page_content=text,
+                            metadata={**meta_base, "page_number": idx + 1, "total_pages": total_pages},
                         )
+                    )
             return segments
 
         if ext in (ProcessingEnum.HTML.value, ProcessingEnum.HTM.value):

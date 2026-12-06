@@ -114,7 +114,8 @@ ruff check src tests
 
 ---
 
-## Contributing & Roadmap
+## Contributing, License & Roadmap
 
+- Licensed under the [MIT License](LICENSE).
 - Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 - Detailed architecture and milestone plans are in [`docs/IMPLEMENTATION_ROADMAP.md`](docs/IMPLEMENTATION_ROADMAP.md).

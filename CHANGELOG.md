@@ -20,3 +20,4 @@
 - Modular document loaders (`.pdf`, `.txt`, `.md`, `.docx`, `.html`, `.csv`) and configurable chunkers (`recursive`, `character`, `token`).
 - Structured source citations, persistent MongoDB conversation memory (`session_id`), metadata filtering, score threshold, and SSE streaming answers.
 - Production `Dockerfile`, root `docker-compose.yml` (MongoDB + Qdrant + API), language-agnostic examples (`.NET/C#`, `Node.js`, `Python`), `pytest` suite, and GitHub Actions CI.
+- Replaced AGPL-licensed `PyMuPDF` with BSD-3-Clause `pypdf` and added MIT `LICENSE`.
