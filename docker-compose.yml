@@ -1,0 +1,62 @@
+services:
+  mongodb:
+    image: mongo:7-jammy
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - rag_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  qdrant:
+    image: qdrant/qdrant:v1.11.3
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - rag_network
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MONGO_URL: ${MONGO_URL:-mongodb://mongodb:27017}
+      MONGO_DB_NAME: ${MONGO_DB_NAME:-rag_platform}
+      VECTOR_DB_BACKEND: ${VECTOR_DB_BACKEND:-QDRANT}
+      VECTOR_DB_URL: ${VECTOR_DB_URL:-http://qdrant:6333}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - rag_uploads:/app/src/assets/files
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    networks:
+      - rag_network
+
+volumes:
+  mongodb_data:
+  qdrant_data:
+  rag_uploads:
+
+networks:
+  rag_network:
+    driver: bridge

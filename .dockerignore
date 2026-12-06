@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+**/.env
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+src/assets/files
+src/assets/database
+docker/mongodb
+tests
+docs
+examples
