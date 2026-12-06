@@ -1,0 +1,27 @@
+# Environment variables (never commit real secrets)
+.env
+**/.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Runtime local data & storage
+src/assets/files/
+src/assets/database/
+docker/mongodb/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
